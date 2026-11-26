@@ -184,6 +184,10 @@ cat > /etc/motd <<'MOTD'
 
      sudo firmware-load.sh
 
+ To use the Xilinx tools from this shell, activate the ISE environment:
+
+     source /opt/Xilinx/14.7/ISE_DS/settings64.sh
+
 MOTD
 echo "cat /etc/motd" >> ${GUEST_HOME}/.bashrc
 echo "sudo -n /usr/local/bin/firmware-load.sh 2>/dev/null" >> ${GUEST_HOME}/.bashrc
