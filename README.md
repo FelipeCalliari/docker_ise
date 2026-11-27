@@ -149,7 +149,7 @@ LICENSE_MAC=02:ab:23:cd:45:ef ./run-docker.sh --bash
 cat /sys/class/net/eth0/address     # should print the MAC you asked for
 ```
 
-Four things change when you drop `--net=host`:
+Three things change when you drop `--net=host`:
 
 - `--ipc=host` is dropped with it (it only exists to pair with host networking).
   `QT_X11_NO_MITSHM=1` is already set, so the GUI does not depend on shared IPC.
@@ -162,9 +162,6 @@ Four things change when you drop `--net=host`:
   found, so the GUI would not open. `run-docker.sh` passes `--hostname "$(uname -n)"`
   on any non-`host` network to keep it valid. The UNIX socket still works, but a
   `DISPLAY` pointing at `localhost:N` (TCP) will not.
-- The container starts its own `rpcbind`, which FPGA Editor needs (see
-  [Troubleshooting](#troubleshooting)). On the host network it does not, since it
-  would listen on the host's port 111.
 
 ### What `setup-host.sh` changes on your host
 
@@ -189,11 +186,6 @@ To undo it, remove those two rules files and the `/usr/share/xusb*.hex` copies, 
   `xhost +si:localuser:$USER` on the host.
 - **Build fails right after the ISE install starts** — `usb-driver/` is empty; run
   `git submodule update --init`.
-- **FPGA Editor takes ~70 s to open** — it waits on an RPC timeout when no portmapper
-  is running. Off the host network the container starts `rpcbind` itself. On the
-  default host network the container shares the host's loopback, so run it on the
-  host instead (e.g. `sudo apt install rpcbind` / `sudo pacman -S rpcbind`, then
-  `sudo systemctl enable --now rpcbind`).
 
 ## How to use
 

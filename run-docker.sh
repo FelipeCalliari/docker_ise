@@ -134,10 +134,6 @@ else
     # X cookie (keyed by <hostname>/unix:<display>) is no longer found. Keep
     # the host's name. uname -n, since 'hostname' is not installed everywhere.
     RUN_ARGS+=(--hostname "$(uname -n)")
-    # The container has its own port 111 here, so it can run the portmapper
-    # FPGA Editor needs (rpcbind-start.sh). On host networking it would bind
-    # the host's port 111 instead; the host has to provide rpcbind there.
-    RUN_ARGS+=(-e RPCBIND=1)
     if [[ -n "$LICENSE_MAC" ]]; then
         RUN_ARGS+=(--mac-address "$LICENSE_MAC")
     fi
