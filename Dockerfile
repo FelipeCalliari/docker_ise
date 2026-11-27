@@ -196,6 +196,11 @@ echo "/usr/local/bin/firmware-load.sh 2>/dev/null" >> /root/.bashrc
 EOF
 
 COPY Xilinx.lic /home/${GUEST_USER}/.Xilinx/
+# The tools look for the license in $HOME/.Xilinx, and --root runs with
+# HOME=/root. Link only the file: linking the whole directory would make
+# root's ISE write its own files into the guest user's home.
+RUN mkdir -p /root/.Xilinx \
+    && ln -s ${GUEST_HOME}/.Xilinx/Xilinx.lic /root/.Xilinx/Xilinx.lic
 
 COPY <<EOF /home/${GUEST_USER}/.config/Xilinx/ISE.conf
 [14.7]

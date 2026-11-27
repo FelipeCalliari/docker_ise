@@ -119,6 +119,7 @@ This mounts your home directory inside `/home/xilinx/shared` and X11 socket into
 | `SHARED_DIR` | `$HOME` | `run-docker.sh` — host dir mounted at `~/shared` |
 | `NETWORK` | `host` (`bridge` if `LICENSE_MAC` is set) | `run-docker.sh` — Docker network mode |
 | `LICENSE_MAC` | none | `run-docker.sh` — MAC for a node-locked license; needs a non-`host` `NETWORK` |
+| `LICENSE_FILE` | none | `run-docker.sh` — license file mounted read-only over the one built into the image, so a new license needs no rebuild |
 
 ### Changing the container's MAC address
 

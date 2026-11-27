@@ -10,6 +10,9 @@ SHARED_DIR=${SHARED_DIR:-$HOME}
 # ignores --mac-address under --net=host (the container sees the host's real
 # interfaces), so setting it moves the default network to bridge.
 LICENSE_MAC=${LICENSE_MAC:-}
+# Optional license file that replaces the one baked into the image, so a new
+# license does not need a rebuild.
+LICENSE_FILE=${LICENSE_FILE:-}
 if [[ -n "$LICENSE_MAC" ]]; then
     NETWORK=${NETWORK:-bridge}
 else
@@ -29,6 +32,8 @@ Environment:
                is set -- --mac-address is a no-op on host)
   LICENSE_MAC  MAC address for a node-locked license (default: none). Must be
                unicast, e.g. 02:ab:23:cd:45:ef
+  LICENSE_FILE License file mounted over the one built into the image
+               (default: none, use the built-in one)
   SHARED_DIR   Host directory mounted at <home>/shared (default: \$HOME)
 USAGE
 }
@@ -73,6 +78,11 @@ if [[ -n "$LICENSE_MAC" ]]; then
     fi
 fi
 
+if [[ -n "$LICENSE_FILE" && ! ( -f "$LICENSE_FILE" && -r "$LICENSE_FILE" ) ]]; then
+    echo "Error: LICENSE_FILE '$LICENSE_FILE' is not a readable file." >&2
+    exit 1
+fi
+
 docker image inspect "$IMAGE" >/dev/null 2>&1 \
     || { echo "Error: image $IMAGE not found. Build it first: ./create-image.sh" >&2; exit 1; }
 
@@ -95,6 +105,12 @@ if [[ -r "$XAUTHORITY" ]]; then
 else
     echo "Warning: no readable Xauthority at '$XAUTHORITY'." >&2
     echo "         If the GUI fails to open, run: xhost +si:localuser:$USER" >&2
+fi
+
+# Mounted at $GUEST_HOME, so --root (HOME=/root) finds it too. readlink -f:
+# Docker needs an absolute path, and a symlink would mount the link itself.
+if [[ -n "$LICENSE_FILE" ]]; then
+    RUN_ARGS+=(-v "$(readlink -f "$LICENSE_FILE"):$GUEST_HOME/.Xilinx/Xilinx.lic:ro")
 fi
 
 # JTAG / USB / Digilent (major 189)
