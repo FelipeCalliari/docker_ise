@@ -186,6 +186,24 @@ To undo it, remove those two rules files and the `/usr/share/xusb*.hex` copies, 
   `xhost +si:localuser:$USER` on the host.
 - **Build fails right after the ISE install starts** — `usb-driver/` is empty; run
   `git submodule update --init`.
+- **FPGA Editor crashes on startup** with `Wind/U Error (122): Function GetTextMetrics,
+  could not create font information structure` and a segmentation fault — it uses
+  core X fonts (helvetica), and those are read by the **host's** X server
+  (Xorg/Xwayland), not by the container, so the `xfonts-*` packages in the image do
+  not help. Check from a container shell with
+  `xlsfonts | grep -c -- -helvetica-medium-r-normal-` (0 means missing), then install
+  the 75/100 dpi bitmap fonts on the host and log out and back in so the X server
+  picks them up:
+
+  ```bash
+  sudo pacman -S xorg-fonts-75dpi xorg-fonts-100dpi           # Arch
+  sudo apt install xfonts-75dpi xfonts-100dpi                 # Debian/Ubuntu
+  sudo dnf install xorg-x11-fonts-75dpi xorg-x11-fonts-100dpi # Fedora
+  ```
+
+  Even with the fonts, FPGA Editor takes over a minute to open: it waits on the
+  Wind/U registry (`Failed to connect to the registry on server ...`). Running
+  `rpcbind` (in the container or on the host) did not shorten that wait.
 
 ## How to use
 
