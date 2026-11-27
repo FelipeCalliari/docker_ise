@@ -220,6 +220,22 @@ To work around this, the image installs the following tools instead:
 - **[`usb-driver`](https://git.zerfleddert.de/git/usb-driver)** (a.k.a. `libusb-driver`): A `LD_PRELOAD`-able shim that reimplements the `windrvr6` API on top of `libusb`, so Xilinx's own tools (`impact`, `ise`) talk to the cable without the kernel driver.
 - **`urJTAG`**: A command-line tool for JTAG-aware devices, with broad cable and board support via `libusb`, as a fallback/alternative to the Xilinx tools.
 
+### Programming over the network (XVC)
+
+iMPACT can also drive a JTAG chain over TCP through a Xilinx Virtual Cable server
+(`xvcd`, e.g. on a Raspberry Pi or an FTDI-based adapter attached to another
+machine), so no cable needs to be passed into the container. In iMPACT, open
+*Output → Cable Setup*, tick *Open Cable Plug-in* and enter:
+
+```
+xilinx_xvc host=<xvcd-ip>:2542 disableversioncheck=true
+```
+
+This works on both `host` and `bridge` networking (it is an outgoing connection).
+Caveats: ISE's XVC plug-in only implements the `shift` command, so the server must
+support that variant of the protocol, and using it from Project Navigator (rather
+than standalone `impact`) is reported to need a patch.
+
 ## Development
 
 ```bash
