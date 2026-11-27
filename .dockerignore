@@ -13,6 +13,7 @@
 !Xilinx.lic
 !headless-install.conf
 !firmware-load.sh
+!rpcbind-start.sh
 !usb-driver
 
 usb-driver/.git

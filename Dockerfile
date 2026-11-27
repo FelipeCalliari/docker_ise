@@ -148,6 +148,10 @@ ENV LD_PRELOAD=/opt/usb-driver/libusb-driver.so
 # the container, so fxload must load the firmware by hand.
 COPY firmware-load.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/firmware-load.sh
+# Start the portmapper FPGA Editor needs, off the host network only (see the
+# script).
+COPY rpcbind-start.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/rpcbind-start.sh
 ENV GUEST_USER=xilinx
 ENV GUEST_HOME=/home/${GUEST_USER}
 
@@ -171,7 +175,7 @@ EOF
 # /etc/motd is only shown on PAM logins, so .bashrc prints it.
 RUN <<EOF
 set -eux
-echo "${GUEST_USER} ALL=(ALL) NOPASSWD: /usr/local/bin/firmware-load.sh" > /etc/sudoers.d/${GUEST_USER}-firmware
+echo "${GUEST_USER} ALL=(ALL) NOPASSWD: /usr/local/bin/firmware-load.sh, /sbin/rpcbind" > /etc/sudoers.d/${GUEST_USER}-firmware
 chmod 440 /etc/sudoers.d/${GUEST_USER}-firmware
 rm -f /etc/motd
 cat > /etc/motd <<'MOTD'
@@ -189,10 +193,16 @@ cat > /etc/motd <<'MOTD'
      source /opt/Xilinx/14.7/ISE_DS/settings64.sh
 
 MOTD
-echo "cat /etc/motd" >> ${GUEST_HOME}/.bashrc
-echo "sudo -n /usr/local/bin/firmware-load.sh 2>/dev/null" >> ${GUEST_HOME}/.bashrc
-echo "cat /etc/motd" >> /root/.bashrc
-echo "/usr/local/bin/firmware-load.sh 2>/dev/null" >> /root/.bashrc
+cat >> ${GUEST_HOME}/.bashrc <<'BASHRC'
+cat /etc/motd
+sudo -n /usr/local/bin/firmware-load.sh 2>/dev/null
+/usr/local/bin/rpcbind-start.sh
+BASHRC
+cat >> /root/.bashrc <<'BASHRC'
+cat /etc/motd
+/usr/local/bin/firmware-load.sh 2>/dev/null
+/usr/local/bin/rpcbind-start.sh
+BASHRC
 EOF
 
 COPY Xilinx.lic /home/${GUEST_USER}/.Xilinx/
@@ -214,5 +224,5 @@ USER ${GUEST_USER}
 WORKDIR ${GUEST_HOME}
 ENV HOME=${GUEST_HOME}
 SHELL ["/bin/bash", "-c"]
-CMD sudo -n /usr/local/bin/firmware-load.sh; source ${ISE_ROOT}/settings64.sh && ise
+CMD sudo -n /usr/local/bin/firmware-load.sh; /usr/local/bin/rpcbind-start.sh; source ${ISE_ROOT}/settings64.sh && ise
 

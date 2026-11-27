@@ -24,5 +24,5 @@ host-setup:
 	./setup-host.sh
 
 lint:
-	shellcheck create-image.sh run-docker.sh setup-host.sh firmware-load.sh
+	shellcheck create-image.sh run-docker.sh setup-host.sh firmware-load.sh rpcbind-start.sh
 	hadolint Dockerfile
